@@ -18,7 +18,7 @@ Each file is edited with a mise merge entry, which owns only these keys. Other k
 
 ## Stable paths (Linux)
 
-A hook links `~/.local/bin/claude`, `codex` and `opencode` to mise's shims. A service or app that starts an agent by path, such as a T3 Code server, then always runs the version mise manages, and a daily `mise upgrade` keeps it current. An existing symlink there is replaced, for example the one Claude Code's native installer makes. A regular file is left alone with a warning.
+A hook links `~/.local/bin/claude`, `codex` and `opencode` to the real binaries through mise's `latest` install link, which mise moves on every upgrade. A service or app that starts an agent by path, such as a T3 Code server, then always runs the version mise manages, and a daily `mise upgrade` keeps it current. The links skip mise's shims on purpose: Claude Code runs its own binary under other names for its bundled `ugrep` and `bfs`, and a shim rejects a name it does not know. An existing symlink is replaced, for example the one Claude Code's native installer makes. A regular file is left alone with a warning.
 
 ## Install by hand
 

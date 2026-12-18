@@ -16,8 +16,8 @@ opencode = "latest"
 "~/.codex/config.toml/updates" = { source = "codex-config.toml", merge = true }
 "~/.config/opencode/opencode.json/updates" = { source = "opencode.json", merge = true }
 
-# One stable path per agent in ~/.local/bin, pointing at mise's shims, for
+# One stable path per agent in ~/.local/bin, pointing at mise's latest install, for
 # services that start an agent by path. Linux only; safe to run again.
 [bootstrap.hooks.post-dotfiles]
-description = "Link ~/.local/bin/{claude,codex,opencode} to mise's shims"
+description = "Link ~/.local/bin/{claude,codex,opencode} to mise's latest installs"
 run = 'if [ "$(uname -s)" = Linux ]; then sh "{{ config_root }}/link-agents.sh"; fi'
