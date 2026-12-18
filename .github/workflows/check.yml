@@ -1,0 +1,93 @@
+name: check
+
+on:
+  push:
+  pull_request:
+
+env:
+  MISE_VERSION: "2026.12.10"
+  MISE_EXPERIMENTAL: "1"
+
+jobs:
+  parse:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Parse TOML and JSON
+        run: |
+          python3 - <<'PY'
+          import json, pathlib, tomllib
+          for p in pathlib.Path(".").rglob("*"):
+              if ".git" in p.parts or not p.is_file():
+                  continue
+              if p.suffix == ".toml":
+                  tomllib.loads(p.read_text())
+              elif p.suffix == ".json":
+                  json.loads(p.read_text())
+              else:
+                  continue
+              print("ok", p)
+          PY
+
+  dry-run:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        component: [agents, t3]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: jdx/mise-action@v2
+        with:
+          version: ${{ env.MISE_VERSION }}
+          install: false
+          cache: false
+      - name: mise bootstrap --dry-run in a temporary home
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          COMPONENT: ${{ matrix.component }}
+        run: |
+          set -euo pipefail
+          T=$(mktemp -d)
+          mkdir -p "$T/.config/mise/conf.d"
+          cp -r "$COMPONENT" "$T/.config/mise/conf.d/$COMPONENT"
+          printf 'env = ["%s"]\n' "$COMPONENT" > "$T/.config/mise/miserc.local.toml"
+          cd "$T"
+          export HOME="$T" USERPROFILE="$T" XDG_CONFIG_HOME="$T/.config"
+          export MISE_CONFIG_DIR="$T/.config/mise" MISE_DATA_DIR="$T/.local/share/mise"
+          export MISE_CACHE_DIR="$T/.cache/mise" MISE_STATE_DIR="$T/.local/state/mise"
+          export MISE_CEILING_PATHS="$T"
+          mise config ls
+          mise bootstrap --dry-run
+
+  install:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: jdx/mise-action@v2
+        with:
+          version: ${{ env.MISE_VERSION }}
+          install: false
+          cache: false
+      - name: mise install in a temporary home
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          T=$(mktemp -d)
+          mkdir -p "$T/.config/mise/conf.d"
+          cp -r agents t3 "$T/.config/mise/conf.d/"
+          printf 'env = ["agents", "t3"]\n' > "$T/.config/mise/miserc.local.toml"
+          cd "$T"
+          export HOME="$T" XDG_CONFIG_HOME="$T/.config"
+          export MISE_CONFIG_DIR="$T/.config/mise" MISE_DATA_DIR="$T/.local/share/mise"
+          export MISE_CACHE_DIR="$T/.cache/mise" MISE_STATE_DIR="$T/.local/state/mise"
+          export MISE_CEILING_PATHS="$T"
+          mise bootstrap
+          export PATH="$MISE_DATA_DIR/shims:$PATH"
+          claude --version
+          codex --version
+          opencode --version
+          t3 --version
