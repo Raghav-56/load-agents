@@ -16,6 +16,10 @@ Not managed: logins, API keys, auth files, model settings, MCP servers and skill
 
 Each file is edited with a mise merge entry, which owns only these keys. Other keys and comments, including state the tools write themselves, stay as they are. A missing file is created. Keys are never removed, so removing the component leaves them in place.
 
+## Stable paths (Linux)
+
+A hook links `~/.local/bin/claude`, `codex` and `opencode` to mise's shims. A service or app that starts an agent by path, such as a T3 Code server, then always runs the version mise manages, and a daily `mise upgrade` keeps it current. An existing symlink there is replaced, for example the one Claude Code's native installer makes. A regular file is left alone with a warning.
+
 ## Install by hand
 
 ```sh

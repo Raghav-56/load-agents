@@ -15,3 +15,9 @@ opencode = "latest"
 "~/.claude/settings.json/updates" = { source = "claude-settings.json", merge = true }
 "~/.codex/config.toml/updates" = { source = "codex-config.toml", merge = true }
 "~/.config/opencode/opencode.json/updates" = { source = "opencode.json", merge = true }
+
+# One stable path per agent in ~/.local/bin, pointing at mise's shims, for
+# services that start an agent by path. Linux only; safe to run again.
+[bootstrap.hooks.post-dotfiles]
+description = "Link ~/.local/bin/{claude,codex,opencode} to mise's shims"
+run = 'if [ "$(uname -s)" = Linux ]; then sh "{{ config_root }}/link-agents.sh"; fi'
