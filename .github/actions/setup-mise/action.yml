@@ -1,0 +1,32 @@
+name: Install pinned mise
+description: Download one mise release from GitHub and put it on PATH.
+inputs:
+  version:
+    description: mise version without the leading v
+    required: true
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: |
+        set -euo pipefail
+        v="${{ inputs.version }}"
+        d="$RUNNER_TEMP/mise-dist"
+        mkdir -p "$d"
+        base="https://github.com/jdx/mise/releases/download/v$v/mise-v$v"
+        if [ "$RUNNER_OS" = Windows ]; then
+          curl -fsSL -o "$d/mise.zip" "$base-windows-x64.zip"
+          7z x -y "-o$d" "$d/mise.zip" > /dev/null
+        else
+          curl -fsSL -o "$d/mise.tgz" "$base-linux-x64.tar.gz"
+          tar -xzf "$d/mise.tgz" -C "$d"
+        fi
+        exe=$(find "$d" -type f \( -name mise -o -name mise.exe \) | head -n 1)
+        dir=$(dirname "$exe")
+        if [ "$RUNNER_OS" = Windows ]; then dir=$(cygpath -w "$dir"); fi
+        echo "$dir" >> "$GITHUB_PATH"
+    - shell: bash
+      run: |
+        got=$(mise --version | awk '{print $1}')
+        [ "$got" = "${{ inputs.version }}" ] || { echo "expected mise ${{ inputs.version }}, got $got"; exit 1; }
+        echo "mise $got"

@@ -38,11 +38,9 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
-      - uses: jdx/mise-action@v2
+      - uses: ./.github/actions/setup-mise
         with:
           version: ${{ env.MISE_VERSION }}
-          install: false
-          cache: false
       - name: mise bootstrap --dry-run in a temporary home
         shell: bash
         env:
@@ -66,11 +64,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: jdx/mise-action@v2
+      - uses: ./.github/actions/setup-mise
         with:
           version: ${{ env.MISE_VERSION }}
-          install: false
-          cache: false
       - name: mise install in a temporary home
         env:
           GITHUB_TOKEN: ${{ github.token }}
