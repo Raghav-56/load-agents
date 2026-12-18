@@ -1,0 +1,53 @@
+# agents
+
+Installs Claude Code, Codex and OpenCode with mise and turns off their self-updaters, so `mise upgrade` is the only thing that changes a version. A self-updater replaces the binary under mise's install folder, and mise's recorded version then no longer matches.
+
+Platforms: linux-x64, linux-arm64, windows-x64. Prerequisite: mise. It needs no Node, because all three come as release binaries (registry entries `claude`, `codex`, `opencode`).
+
+Not managed: logins, API keys, auth files, model settings, MCP servers and skills.
+
+## What it changes
+
+| Tool | Setting | Where | Why there |
+|---|---|---|---|
+| Claude Code | `"env": {"DISABLE_AUTOUPDATER": "1"}` | `~/.claude/settings.json` | The documented place. Claude Code reads it on every start, including from services and shells where mise is not activated. `claude update` still works by hand. |
+| Codex | `check_for_update_on_startup = false` | `~/.codex/config.toml` | The documented key. |
+| OpenCode | `"update": "disable"` | `~/.config/opencode/opencode.json` | Global config key of OpenCode 2. The older `autoupdate: false` still works, but the new key is the documented one. `OPENCODE_DISABLE_AUTOUPDATE=1` also works, but only where something sets it. |
+
+Each file is edited with a mise merge entry, which owns only these keys. Other keys and comments, including state the tools write themselves, stay as they are. A missing file is created. Keys are never removed, so removing the component leaves them in place.
+
+## Install by hand
+
+```sh
+mise use -g claude codex opencode
+```
+
+Then add the three settings above yourself.
+
+## Install with mise
+
+See the [top-level README](../README.md#use-one-component-alone). `mise bootstrap --dry-run` lists the three edits and the tool installs.
+
+## Check
+
+```sh
+claude --version
+codex --version
+opencode --version
+mise bootstrap status --missing
+claude doctor        # Auto-updates line should read disabled
+```
+
+## Remove
+
+```sh
+mise bootstrap unapply agents --dry-run   # preview, then run without --dry-run
+mise unuse -g claude codex opencode
+```
+
+Merged keys stay. Delete them from the three files by hand if you want the updaters back.
+
+## Notes
+
+- Codex prints a helper-binary warning when `CODEX_HOME` is under a system temporary folder. That only happens in throwaway test homes.
+- Claude Code's `DISABLE_UPDATES=1` also blocks `claude update`. This component leaves manual updates available.

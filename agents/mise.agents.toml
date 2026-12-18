@@ -1,0 +1,17 @@
+# Coding agent CLIs, owned by mise, with their own updaters switched off so
+# `mise upgrade` is the only thing that changes a version.
+# Logins, API keys, auth files and model settings are not managed here.
+
+[tools]
+claude = "latest"
+codex = "latest"
+opencode = "latest"
+
+# Each edit writes only the keys in its source file. Everything else in the
+# target (including state the agent writes itself) is left alone.
+[dotfiles]
+# Claude Code reads env from settings.json in every launch path, including
+# services and shells where mise is not activated.
+"~/.claude/settings.json/updates" = { source = "claude-settings.json", merge = true }
+"~/.codex/config.toml/updates" = { source = "codex-config.toml", merge = true }
+"~/.config/opencode/opencode.json/updates" = { source = "opencode.json", merge = true }
