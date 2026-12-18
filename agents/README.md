@@ -20,6 +20,10 @@ Each file is edited with a mise merge entry, which owns only these keys. Other k
 
 A hook links `~/.local/bin/claude`, `codex` and `opencode` to the real binaries through mise's `latest` install link, which mise moves on every upgrade. A service or app that starts an agent by path, such as a T3 Code server, then always runs the version mise manages, and a daily `mise upgrade` keeps it current. The links skip mise's shims on purpose: Claude Code runs its own binary under other names for its bundled `ugrep` and `bfs`, and a shim rejects a name it does not know. An existing symlink is replaced, for example the one Claude Code's native installer makes. A regular file is left alone with a warning.
 
+## Stable paths (Windows)
+
+A hook puts `installs\claude\latest`, `installs\codex\latest\bin` and `installs\opencode\latest` under `%LOCALAPPDATA%\mise` at the front of the user PATH. `latest` is a junction that mise moves on every upgrade, so apps started after the change find the managed versions first. The hook adds directories, not links to the programs: Windows reports a linked program's path as the link, and Codex looks for its helper programs next to that path. A native `claude.exe` in `~\.local\bin` comes later on PATH; remove it once the managed copy works.
+
 ## Install by hand
 
 ```sh

@@ -16,9 +16,11 @@ opencode = "latest"
 "~/.codex/config.toml/updates" = { source = "codex-config.toml", merge = true }
 "~/.config/opencode/opencode.json/updates" = { source = "opencode.json", merge = true }
 
-# One stable path per agent in ~/.local/bin, pointing at mise's latest install, for
-# services that start an agent by path. Linux only; safe to run again.
+# One stable path per agent, pointing at mise's latest install, for services
+# and apps that start an agent by path or from PATH. Linux: links in
+# ~/.local/bin. Windows: the install directories at the front of the user PATH.
+# Safe to run again.
 [bootstrap.hooks.post-dotfiles]
-description = "Link ~/.local/bin/{claude,codex,opencode} to mise's latest installs"
+description = "Give claude, codex and opencode stable paths to mise's latest installs"
 run = 'if [ "$(uname -s)" = Linux ]; then sh "{{ config_root }}/link-agents.sh"; fi'
-run_windows = 'exit 0'   # Linux only; without this, cmd would try to run the sh line
+run_windows = 'powershell.exe -NoProfile -ExecutionPolicy Bypass -File "{{ config_root }}/path-agents.ps1"'
