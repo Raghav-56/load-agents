@@ -1,0 +1,8 @@
+# T3 Code CLI from GitHub releases. The registry has no entry for it.
+# Each release also carries desktop installers (T3-Code-*.deb, .exe, .AppImage,
+# .dmg), so `matching` keeps only the CLI archives, t3-<version>-<os>-<arch>
+# (.tar.gz on Linux, .zip on Windows), and mise picks the one for the platform.
+
+[tools."github:pingdotgg/t3code"]
+version = "latest"
+matching = "t3-"
