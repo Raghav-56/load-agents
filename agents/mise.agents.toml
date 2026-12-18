@@ -21,3 +21,4 @@ opencode = "latest"
 [bootstrap.hooks.post-dotfiles]
 description = "Link ~/.local/bin/{claude,codex,opencode} to mise's latest installs"
 run = 'if [ "$(uname -s)" = Linux ]; then sh "{{ config_root }}/link-agents.sh"; fi'
+run_windows = 'exit 0'   # Linux only; without this, cmd would try to run the sh line
